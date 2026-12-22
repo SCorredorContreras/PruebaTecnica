@@ -1,0 +1,14 @@
+{
+  "name": "store-availability",
+  "private": true,
+  "scripts": {
+    "dev": "concurrently -k -n back,front \"pnpm dev:back\" \"pnpm dev:front\"",
+    "dev:back": "uv run --directory backend uvicorn main:app --reload --port 8000",
+    "dev:front": "pnpm --filter frontend dev",
+    "build": "pnpm --filter frontend build",
+    "test": "uv run --directory backend pytest"
+  },
+  "devDependencies": {
+    "concurrently": "^10.1.0"
+  }
+}
