@@ -7,6 +7,7 @@ Dashboard + chatbot con tool calling. `backend/` FastAPI (uv), `frontend/` React
 - Instalar: `pnpm install` y `uv sync --directory backend`
 - Desarrollo: `pnpm dev` (front en :5173, back en :8000)
 - Pruebas: `pnpm test`
+- Regenerar el dataset desde `Archivo/`: `uv run --directory backend python -m scripts.build_dataset`
 - Build del front: `pnpm build`
 
 ## Reglas
