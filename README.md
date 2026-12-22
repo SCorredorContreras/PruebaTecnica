@@ -2,6 +2,8 @@
 
 Dashboard con el histórico de tiendas visibles y un chat que responde preguntas sobre esos datos, para quien necesita ver qué pasó y cuándo sin revisar CSV.
 
+**Aplicación:** https://ai-powered-dashboard-xi.vercel.app/
+
 ## Problema
 
 Los datos llegan en 201 CSV sueltos, con una medición cada 10 segundos, timestamps repetidos y horas sin medir. Así es difícil ver cuándo hubo una caída real y distinguirla de un rato sin monitoreo.
@@ -90,7 +92,7 @@ uv run --directory backend python -m scripts.smoke_chat   # chat con el LLM real
 
 - **Desarrollo:** Claude Code escribió el código y los tests a partir de instrucciones por etapas: esqueleto, datos, API y chat, dashboard, y ajustes. Cada etapa fijaba por adelantado las cifras que debían salir y se cerraba con los tests en verde.
 - **En la aplicación:** Gemini responde el chat mediante tool calling. Si un modelo falla por tiempo de espera, límite de uso o error del servidor, se usa el siguiente.
-- **Control:** los tests comparan los resultados con cifras conocidas de los datos reales, y una prueba aparte hace 8 preguntas al LLM real, cuyas respuestas se revisan a mano.
+- **Control:** los tests comparan los resultados con cifras conocidas de los datos reales, y una prueba aparte hace 11 preguntas al LLM real, cuyas respuestas se revisan a mano.
 
 ## Limitaciones y siguientes pasos
 

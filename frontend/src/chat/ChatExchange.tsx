@@ -1,6 +1,7 @@
 import type { ChatReply, TimeRange } from "../api/types";
 import { TEXTS } from "../constants";
 import { findChartRange } from "../lib/chartRange";
+import { keepPercentTogether } from "../lib/format";
 import { SourceDetails } from "./SourceDetails";
 import type { Exchange } from "./useChat";
 
@@ -11,7 +12,7 @@ function Answer({ reply, onShowInChart }: { reply: ChatReply; onShowInChart: Sho
   const range = findChartRange(reply.sources);
   return (
     <>
-      <p>{reply.answer}</p>
+      <p>{keepPercentTogether(reply.answer)}</p>
       {range && <button type="button" onClick={() => onShowInChart(range)}>{TEXTS.showInChart}</button>}
       <SourceDetails sources={reply.sources} />
     </>

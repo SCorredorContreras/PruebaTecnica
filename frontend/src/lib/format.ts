@@ -7,7 +7,12 @@ export const NO_VALUE = "Sin datos";
 
 export const formatCount = (value: number | null) => (value === null ? NO_VALUE : integer.format(value));
 
-export const formatPercent = (value: number) => `${decimal.format(value)} %`;
+const NO_BREAK_SPACE = "\u00a0";
+
+/** Evita que el "%" quede solo en la línea siguiente. */
+export const keepPercentTogether = (text: string) => text.replace(/(\d)\s+%/g, `$1${NO_BREAK_SPACE}%`);
+
+export const formatPercent = (value: number) => keepPercentTogether(`${decimal.format(value)} %`);
 
 export const formatMillions = (value: number) => (value === 0 ? "0" : `${decimal.format(value / MILLION)} M`);
 
