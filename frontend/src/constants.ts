@@ -1,0 +1,20 @@
+export const COLORS = {
+  actual: "var(--text)",
+  expected: "var(--expected)",
+  incident: "var(--accent)",
+  grid: "var(--line)",
+  axis: "var(--muted)",
+};
+
+export const TEXTS = {
+  title: "Disponibilidad de tiendas",
+  actual: "Real",
+  expected: "Esperado",
+  incident: "Incidente",
+  noLine: "Sin línea = sin monitoreo",
+  noMonitoring: "Sin monitoreo",
+  loading: "Cargando…",
+  retry: "Reintentar",
+  worstDrop: "Peor caída",
+  footnote: "La métrica es un total agregado; no identifica tiendas. Se asume que mide tiendas visibles.",
+};

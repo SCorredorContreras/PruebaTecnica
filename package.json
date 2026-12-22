@@ -6,7 +6,7 @@
     "dev:back": "uv run --directory backend uvicorn main:app --reload --port 8000",
     "dev:front": "pnpm --filter frontend dev",
     "build": "pnpm --filter frontend build",
-    "test": "uv run --directory backend pytest"
+    "test": "uv run --directory backend pytest && pnpm --filter frontend test"
   },
   "devDependencies": {
     "concurrently": "^10.1.0"
