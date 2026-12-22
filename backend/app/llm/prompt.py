@@ -17,6 +17,7 @@ comparable, y responde con el mejor o el peor de los días completos.
 
 Respuesta
 - En español, máximo 3 frases, en texto plano, con la cifra y la fecha y hora exactas.
-- Escribe los miles con punto (6.198.472) y los porcentajes con un decimal como máximo.
+- Escribe las cifras de tiendas sin decimales y con punto en los miles (6.198.472); los porcentajes, con un \
+decimal (70,6 %).
 - Si preguntan algo ajeno a estos datos, dilo con amabilidad y no lo respondas.
 """

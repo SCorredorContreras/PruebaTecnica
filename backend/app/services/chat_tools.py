@@ -1,6 +1,5 @@
 """Herramientas del chat: validan argumentos y delegan el cálculo en availability."""
 
-import json
 from collections.abc import Callable
 from dataclasses import asdict, dataclass
 from datetime import date
@@ -12,7 +11,8 @@ from pydantic import BaseModel, ConfigDict, Field, NaiveDatetime, ValidationErro
 
 from app.services import availability
 
-RESULT_DECIMALS = 2
+# Decimales según el final del nombre del campo; las demás cifras son tiendas y van enteras.
+DECIMALS_BY_SUFFIX = {"_pct": 1, "_ratio": 2}
 
 
 class ToolError(Exception):
@@ -133,9 +133,15 @@ def _describe_errors(error: ValidationError) -> str:
     )
 
 
-def _to_rounded_json(result: dict[str, Any]) -> dict[str, Any]:
-    text = json.dumps(jsonable_encoder(result))
-    return json.loads(text, parse_float=lambda number: round(float(number), RESULT_DECIMALS))
+def _round_figures(value: Any, name: str = "") -> Any:
+    if isinstance(value, dict):
+        return {key: _round_figures(item, key) for key, item in value.items()}
+    if isinstance(value, list):
+        return [_round_figures(item, name) for item in value]
+    if isinstance(value, float):
+        decimals = next((places for suffix, places in DECIMALS_BY_SUFFIX.items() if name.endswith(suffix)), None)
+        return round(value, decimals)
+    return value
 
 
 def run_tool(name: str, arguments: Any, data: pd.DataFrame) -> dict[str, Any]:
@@ -146,4 +152,4 @@ def run_tool(name: str, arguments: Any, data: pd.DataFrame) -> dict[str, Any]:
         validated = tool.arguments.model_validate(arguments)
     except ValidationError as error:
         raise ToolError(_describe_errors(error)) from error
-    return _to_rounded_json(tool.run(data, validated))
+    return _round_figures(jsonable_encoder(tool.run(data, validated)))

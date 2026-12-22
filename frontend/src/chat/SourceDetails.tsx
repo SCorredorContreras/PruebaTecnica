@@ -6,7 +6,7 @@ const TOOL_LABELS: Record<string, string> = {
   describe_range: "Resumen de un rango",
   compare_days: "Comparación de dos días",
   list_incidents: "Lista de incidentes",
-  rank_periods: "Promedio por día u hora",
+  rank_periods: "Ranking por día u hora",
   get_coverage: "Cobertura de los datos",
 };
 
@@ -34,7 +34,7 @@ const FIELD_LABELS: Record<string, string> = {
   worst_at: "Peor momento",
   drop_pct: "Caída frente a lo esperado",
   duration_minutes: "Minutos de duración",
-  periods: "Periodos, de mayor a menor",
+  periods: "Periodos, de mayor a menor (incompletos al final)",
   period: "Periodo",
   measured_minutes: "Minutos medidos",
   incomplete: "Medición incompleta",

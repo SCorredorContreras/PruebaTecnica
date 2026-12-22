@@ -16,6 +16,15 @@ def test_describe_range_compares_with_expected():
     assert result["expected_mean"] > result["mean"]
 
 
+def test_metric_figures_have_no_decimals_and_percentages_keep_one():
+    summary = run("describe_range", start="2026-02-10T00:00:00", end="2026-02-10T23:59:59")
+    incidents = run("list_incidents")["incidents"]
+
+    assert all(isinstance(summary[key], int) for key in ("mean", "median", "expected_mean"))
+    assert incidents[1]["drop_pct"] == 70.6
+    assert incidents[1]["worst_ratio"] == 0.29
+
+
 def test_describe_range_explains_missing_data():
     result = run("describe_range", start="2026-02-05T03:00:00", end="2026-02-05T03:00:00")
 
