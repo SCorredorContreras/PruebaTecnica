@@ -1,7 +1,9 @@
+// Los valores están en :root de styles.css.
 export const COLORS = {
   actual: "var(--text)",
   expected: "var(--expected)",
-  incident: "var(--accent)",
+  incident: "var(--orange)",
+  incidentFill: "var(--incident-fill)",
   grid: "var(--line)",
   axis: "var(--muted)",
 };

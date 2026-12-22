@@ -1,4 +1,5 @@
 import {
+  Area,
   CartesianGrid,
   ComposedChart,
   Line,
@@ -19,7 +20,7 @@ import { DayTick } from "./DayTick";
 const CHART_HEIGHT = 360;
 const X_AXIS_HEIGHT = 40; // caben etiquetas de dos líneas
 const Y_AXIS_WIDTH = 48;
-const INCIDENT_OPACITY = 0.16;
+const ACTUAL_FILL_OPACITY = 0.05;
 const ONE_MINUTE = 60_000;
 const AXIS_TEXT = { fill: COLORS.axis, fontSize: 12 };
 const MARGIN = { top: 8, right: 16, bottom: 0, left: 0 };
@@ -75,8 +76,8 @@ export function AvailabilityChart({ points, incidents }: Props) {
             x1={toEpoch(incident.start)}
             x2={toEpoch(incident.end) + ONE_MINUTE}
             ifOverflow="hidden"
-            fill={COLORS.incident}
-            fillOpacity={INCIDENT_OPACITY}
+            fill={COLORS.incidentFill}
+            fillOpacity={1}
             stroke={COLORS.incident} // sin borde, 8 minutos no se verían en 11 días
           />
         ))}
@@ -88,9 +89,11 @@ export function AvailabilityChart({ points, incidents }: Props) {
           dot={false}
           isAnimationActive={false}
         />
-        <Line
+        <Area
           dataKey="value"
           stroke={COLORS.actual}
+          fill={COLORS.actual}
+          fillOpacity={ACTUAL_FILL_OPACITY}
           strokeWidth={2}
           dot={points.length === 1}
           isAnimationActive={false}

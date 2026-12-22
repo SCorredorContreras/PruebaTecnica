@@ -54,7 +54,7 @@ type Props = { summary: RequestState<Summary>; incidents: RequestState<Incident[
 
 export function Indicators({ summary, incidents, isMonitored }: Props) {
   return (
-    <section className="indicators" aria-label="Indicadores">
+    <section className="card indicators" aria-label="Indicadores">
       <dl><RequestBlock request={summary}>{(data) => <SummaryIndicators summary={data} />}</RequestBlock></dl>
       <dl>
         <RequestBlock request={incidents}>

@@ -7,8 +7,8 @@ import { type RequestState, useRequest } from "../hooks/useRequest";
 import { findRangeError, listDays, overlaps, toInputValue } from "../lib/dates";
 import { AvailabilityChart } from "./AvailabilityChart";
 import { ChartLegend } from "./ChartLegend";
+import { CoverageNote } from "./CoverageNote";
 import { DayButtons } from "./DayButtons";
-import { Header } from "./Header";
 import { IncidentTable } from "./IncidentTable";
 import { Indicators } from "./Indicators";
 import { RangeFilters } from "./RangeFilters";
@@ -38,7 +38,7 @@ export function Dashboard({ chartRange }: { chartRange: ChartRange }) {
 
   return (
     <main className="dashboard">
-      <Header coverage={coverage} />
+      <CoverageNote coverage={coverage} />
       <RangeFilters
         value={draft ?? limits}
         limits={limits}
@@ -52,7 +52,7 @@ export function Dashboard({ chartRange }: { chartRange: ChartRange }) {
         onShowDay={showDay}
       />
       <Indicators summary={summary} incidents={incidents} isMonitored={isMonitored} />
-      <section ref={chartRef} aria-labelledby="chart-title">
+      <section ref={chartRef} className="card" aria-labelledby="chart-title">
         <div className="section-heading">
           <h2 id="chart-title">Tiendas visibles</h2>
           <ChartLegend />
@@ -65,7 +65,7 @@ export function Dashboard({ chartRange }: { chartRange: ChartRange }) {
           </RequestBlock>
         </div>
       </section>
-      <section aria-labelledby="incidents-title">
+      <section className="card" aria-labelledby="incidents-title">
         <div className="section-heading">
           <h2 id="incidents-title">Incidentes</h2>
           <p className="muted">Haz clic en uno para ver su día en la gráfica.</p>

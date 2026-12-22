@@ -38,7 +38,10 @@ export function ChatExchange(props: Props) {
   return (
     <article className="exchange">
       <p className="question">{props.exchange.question}</p>
-      <Reply {...props} />
+      {/* La key vuelve a montar la respuesta al cambiar de estado, para que entre con su transición. */}
+      <div className="reply" key={props.exchange.status}>
+        <Reply {...props} />
+      </div>
     </article>
   );
 }

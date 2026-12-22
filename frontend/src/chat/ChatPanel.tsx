@@ -29,7 +29,7 @@ export function ChatPanel({ onShowInChart }: { onShowInChart: (range: TimeRange)
   }
 
   return (
-    <aside className="chat" aria-labelledby="chat-title">
+    <aside className="card chat" aria-labelledby="chat-title">
       <h2 id="chat-title">Pregunta a los datos</h2>
       <div className="chat-log" ref={logRef} role="log" aria-label="Conversación" tabIndex={0}>
         {exchanges.length === 0 && (
