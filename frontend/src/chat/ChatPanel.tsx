@@ -1,4 +1,5 @@
 import { type FormEvent, useEffect, useRef, useState } from "react";
+import type { TimeRange } from "../api/types";
 import { ChatExchange } from "./ChatExchange";
 import { useChat } from "./useChat";
 
@@ -10,7 +11,7 @@ const SUGGESTED_QUESTIONS = [
   "¿Qué tienda falló más?",
 ];
 
-export function ChatPanel() {
+export function ChatPanel({ onShowInChart }: { onShowInChart: (range: TimeRange) => void }) {
   const { exchanges, isPending, ask } = useChat();
   const [draft, setDraft] = useState("");
   const logRef = useRef<HTMLDivElement>(null);
@@ -35,7 +36,7 @@ export function ChatPanel() {
           <p className="muted">Escribe una pregunta sobre estas fechas o elige una de las sugeridas.</p>
         )}
         {exchanges.map((exchange) => (
-          <ChatExchange key={exchange.id} exchange={exchange} onRetry={ask} />
+          <ChatExchange key={exchange.id} exchange={exchange} onRetry={ask} onShowInChart={onShowInChart} />
         ))}
       </div>
       <ul className="suggestions" aria-label="Preguntas sugeridas">

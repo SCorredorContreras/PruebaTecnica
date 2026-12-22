@@ -31,6 +31,11 @@ export function overlaps(item: { start: string; end: string }, range: { start: s
   return toInputValue(item.start) <= toInputValue(range.end) && toInputValue(item.end) >= toInputValue(range.start);
 }
 
+export function findRangeError({ start, end }: { start: string; end: string }): string | null {
+  if (!start || !end) return "Completa las dos fechas.";
+  return start > end ? "«Desde» debe ser anterior a «Hasta»." : null;
+}
+
 export const toEpoch = (timestamp: string) => Date.parse(`${timestamp}Z`);
 
 export const fromEpoch = (epoch: number) => new Date(epoch).toISOString().slice(0, 19);

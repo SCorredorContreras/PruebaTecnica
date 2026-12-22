@@ -3,6 +3,7 @@ import { TEXTS } from "../constants";
 import type { RequestState } from "../hooks/useRequest";
 import { formatDateTime, formatDateTimeWithSeconds } from "../lib/dates";
 import { formatCount, formatPercent, NO_VALUE } from "../lib/format";
+import { findWorstIncident } from "../lib/incidents";
 import { RequestBlock } from "./RequestBlock";
 
 type IndicatorProps = { label: string; value: string; detail?: string; highlighted?: boolean };
@@ -35,10 +36,7 @@ function SummaryIndicators({ summary }: { summary: Summary }) {
 type IncidentIndicatorsProps = { incidents: Incident[]; isMonitored: boolean };
 
 function IncidentIndicators({ incidents, isMonitored }: IncidentIndicatorsProps) {
-  const worst = incidents.reduce<Incident | null>(
-    (current, incident) => (current && current.drop_pct >= incident.drop_pct ? current : incident),
-    null,
-  );
+  const worst = findWorstIncident(incidents);
   return (
     <>
       <Indicator label="Incidentes" value={isMonitored ? String(incidents.length) : NO_VALUE} />

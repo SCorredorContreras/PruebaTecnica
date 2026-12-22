@@ -1,10 +1,24 @@
+import type { ChatReply, TimeRange } from "../api/types";
 import { TEXTS } from "../constants";
+import { findChartRange } from "../lib/chartRange";
 import { SourceDetails } from "./SourceDetails";
 import type { Exchange } from "./useChat";
 
-type Props = { exchange: Exchange; onRetry: (question: string) => void };
+type ShowInChart = (range: TimeRange) => void;
+type Props = { exchange: Exchange; onRetry: (question: string) => void; onShowInChart: ShowInChart };
 
-function Reply({ exchange, onRetry }: Props) {
+function Answer({ reply, onShowInChart }: { reply: ChatReply; onShowInChart: ShowInChart }) {
+  const range = findChartRange(reply.sources);
+  return (
+    <>
+      <p>{reply.answer}</p>
+      {range && <button type="button" onClick={() => onShowInChart(range)}>{TEXTS.showInChart}</button>}
+      <SourceDetails sources={reply.sources} />
+    </>
+  );
+}
+
+function Reply({ exchange, onRetry, onShowInChart }: Props) {
   switch (exchange.status) {
     case "pending":
       return <p className="muted">Consultando datos…</p>;
@@ -16,20 +30,15 @@ function Reply({ exchange, onRetry }: Props) {
         </>
       );
     case "answered":
-      return (
-        <>
-          <p>{exchange.reply.answer}</p>
-          <SourceDetails sources={exchange.reply.sources} />
-        </>
-      );
+      return <Answer reply={exchange.reply} onShowInChart={onShowInChart} />;
   }
 }
 
-export function ChatExchange({ exchange, onRetry }: Props) {
+export function ChatExchange(props: Props) {
   return (
     <article className="exchange">
-      <p className="question">{exchange.question}</p>
-      <Reply exchange={exchange} onRetry={onRetry} />
+      <p className="question">{props.exchange.question}</p>
+      <Reply {...props} />
     </article>
   );
 }

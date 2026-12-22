@@ -1,9 +1,10 @@
-import { useCallback, useMemo, useRef, useState } from "react";
+import { useCallback, useMemo } from "react";
 import { getCoverage, getIncidents, getSeries, getSummary } from "../api/client";
 import type { Incident, TimeRange } from "../api/types";
 import { TEXTS } from "../constants";
+import type { ChartRange } from "../hooks/useChartRange";
 import { type RequestState, useRequest } from "../hooks/useRequest";
-import { dayRange, overlaps, toInputValue } from "../lib/dates";
+import { dayRange, findRangeError, overlaps, toInputValue } from "../lib/dates";
 import { AvailabilityChart } from "./AvailabilityChart";
 import { ChartLegend } from "./ChartLegend";
 import { Header } from "./Header";
@@ -12,21 +13,13 @@ import { Indicators } from "./Indicators";
 import { RangeFilters } from "./RangeFilters";
 import { RequestBlock } from "./RequestBlock";
 
-function findRangeError({ start, end }: TimeRange): string | null {
-  if (!start || !end) return "Completa las dos fechas.";
-  return start > end ? "«Desde» debe ser anterior a «Hasta»." : null;
-}
-
 function filterIncidents(request: RequestState<Incident[]>, range: TimeRange | null): RequestState<Incident[]> {
   if (request.kind !== "ok" || !range) return request;
   return { kind: "ok", data: request.data.filter((incident) => overlaps(incident, range)) };
 }
 
-export function Dashboard() {
-  // draft es lo escrito en los filtros; range, el último rango válido. null = todo el rango.
-  const [draft, setDraft] = useState<TimeRange | null>(null);
-  const [range, setRange] = useState<TimeRange | null>(null);
-  const chartRef = useRef<HTMLElement>(null);
+export function Dashboard({ chartRange }: { chartRange: ChartRange }) {
+  const { draft, range, chartRef, changeRange, showInChart } = chartRange;
 
   const coverage = useRequest(getCoverage);
   const allIncidents = useRequest(getIncidents);
@@ -36,16 +29,6 @@ export function Dashboard() {
 
   // Sin mediciones no se puede afirmar que hubo 0 incidentes.
   const isMonitored = summary.kind !== "ok" || summary.data.count > 0;
-
-  function changeRange(next: TimeRange | null) {
-    setDraft(next);
-    if (!next || !findRangeError(next)) setRange(next);
-  }
-
-  function showDay(incident: Incident) {
-    changeRange(dayRange(incident.start));
-    chartRef.current?.scrollIntoView({ block: "nearest" });
-  }
 
   const limits =
     coverage.kind === "ok"
@@ -83,7 +66,7 @@ export function Dashboard() {
           <p className="muted">Haz clic en uno para ver su día en la gráfica.</p>
         </div>
         <RequestBlock request={incidents}>
-          {(data) => <IncidentTable incidents={data} isMonitored={isMonitored} onSelect={showDay} />}
+          {(data) => <IncidentTable incidents={data} isMonitored={isMonitored} onSelect={({ start }) => showInChart(dayRange(start))} />}
         </RequestBlock>
       </section>
       <footer className="muted">{TEXTS.footnote}</footer>

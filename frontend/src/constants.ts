@@ -15,6 +15,7 @@ export const TEXTS = {
   noMonitoring: "Sin monitoreo",
   loading: "Cargando…",
   retry: "Reintentar",
+  showInChart: "Ver en la gráfica",
   worstDrop: "Peor caída",
   footnote: "La métrica es un total agregado; no identifica tiendas. Se asume que mide tiendas visibles.",
 };
