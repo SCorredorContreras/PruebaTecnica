@@ -1,6 +1,6 @@
 /* Paleta: único lugar con colores. */
 :root {
-  --orange: #ff441f; /* enviar, foco, incidentes y línea del encabezado */
+  --orange: #ff441f; /* enviar, foco e incidentes */
   --orange-strong: #e63a18;
   --orange-light: #ffe3da; /* encabezado, día activo y mensajes del usuario */
   --orange-lighter: #fff0ea;
@@ -56,7 +56,7 @@ button {
 button:active:not(:disabled) { transform: scale(0.97); }
 button:disabled { cursor: default; color: var(--muted); border-color: var(--border); }
 
-.banner { display: flex; align-items: center; min-height: var(--banner-height); padding: 12px 32px; border-bottom: 3px solid var(--orange); background: var(--orange-light); }
+.banner { display: flex; align-items: center; min-height: var(--banner-height); padding: 12px 32px; background: var(--orange-light); }
 .banner h1 { font-size: 36px; line-height: 44px; font-weight: 700; letter-spacing: -0.03em; }
 
 .layout { display: grid; grid-template-columns: minmax(0, 1fr) 392px; gap: var(--gap); padding: var(--gap) 32px; }
