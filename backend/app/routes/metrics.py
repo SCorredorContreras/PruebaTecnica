@@ -1,3 +1,4 @@
+from enum import IntEnum
 from typing import Annotated
 
 import pandas as pd
@@ -8,6 +9,14 @@ from app.data import load_availability
 from app.services import availability
 
 router = APIRouter(prefix="/api")
+
+class DropPct(IntEnum):
+    """Sensibilidad de la alarma: caída mínima frente a lo esperado, en %."""
+
+    HIGH = 20
+    MEDIUM = 25
+    NORMAL = 30
+
 
 Data = Annotated[pd.DataFrame, Depends(load_availability)]
 
@@ -37,8 +46,8 @@ def get_series(data: Data, time_range: TimeRange):
 
 
 @router.get("/incidents")
-def get_incidents(data: Data):
-    return availability.find_incidents(data)
+def get_incidents(data: Data, drop_pct: DropPct = DropPct.NORMAL):
+    return availability.find_incidents(data, threshold=1 - drop_pct / 100)
 
 
 @router.get("/coverage")

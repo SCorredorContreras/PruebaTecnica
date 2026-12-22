@@ -153,13 +153,14 @@ def _low_runs(low_minutes: pd.DatetimeIndex) -> list[tuple[pd.Timestamp, pd.Time
     return merged
 
 
-def find_incidents(data: pd.DataFrame) -> list[Incident]:
+def find_incidents(data: pd.DataFrame, threshold: float = INCIDENT_THRESHOLD) -> list[Incident]:
+    """threshold es la parte de lo esperado por debajo de la cual un minuto cuenta como caída."""
     medians = _medians_by_minute(data)
     incidents = []
     for day in medians.columns:
         ratio = (medians[day] / _expected_from(medians, day)).loc[INCIDENT_DAY_START:].dropna()
         ratio.index = pd.to_datetime(f"{day} " + ratio.index)
-        for start, end in _low_runs(ratio.index[ratio < INCIDENT_THRESHOLD]):
+        for start, end in _low_runs(ratio.index[ratio < threshold]):
             affected = ratio.loc[start:end]
             worst_ratio = float(affected.min())
             incidents.append(

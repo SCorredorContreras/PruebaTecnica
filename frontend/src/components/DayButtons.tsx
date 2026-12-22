@@ -11,7 +11,7 @@ function isShowing(day: string, range: TimeRange | null): boolean {
 
 export function DayButtons({ days, range, onShowAll, onShowDay }: Props) {
   return (
-    <div className="day-buttons" role="group" aria-label="Días">
+    <div className="toggles day-buttons" role="group" aria-label="Días">
       <button type="button" aria-pressed={range === null} onClick={onShowAll}>{TEXTS.allDays}</button>
       {days.map((day) => (
         <button key={day} type="button" aria-pressed={isShowing(day, range)} onClick={() => onShowDay(day)}>

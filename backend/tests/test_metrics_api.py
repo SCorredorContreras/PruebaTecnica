@@ -68,6 +68,20 @@ def test_incidents():
     assert incidents[1]["duration_minutes"] == 72
 
 
+@pytest.mark.parametrize(("drop_pct", "count"), [(20, 16), (25, 9), (30, 2)])
+def test_incidents_by_sensitivity(drop_pct, count):
+    assert len(get("/api/incidents", drop_pct=drop_pct)) == count
+
+
+def test_normal_sensitivity_is_the_default():
+    assert get("/api/incidents", drop_pct=30) == get("/api/incidents")
+
+
+@pytest.mark.parametrize("drop_pct", ["40", "0", "abc"])
+def test_unknown_sensitivity_is_rejected(drop_pct):
+    assert client.get("/api/incidents", params={"drop_pct": drop_pct}).status_code == 422
+
+
 def test_coverage():
     coverage = get("/api/coverage")
 

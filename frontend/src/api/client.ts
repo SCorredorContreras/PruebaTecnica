@@ -27,7 +27,8 @@ export const getSummary = (range: TimeRange | null, signal: AbortSignal) =>
 export const getSeries = (range: TimeRange | null, signal: AbortSignal) =>
   requestJson<SeriesPoint[]>(withRange("/api/series", range), { signal });
 
-export const getIncidents = (signal: AbortSignal) => requestJson<Incident[]>("/api/incidents", { signal });
+export const getIncidents = (dropPct: number, signal: AbortSignal) =>
+  requestJson<Incident[]>(`/api/incidents?drop_pct=${dropPct}`, { signal });
 
 export const getCoverage = (signal: AbortSignal) => requestJson<Coverage>("/api/coverage", { signal });
 

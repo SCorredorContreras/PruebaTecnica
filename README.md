@@ -31,6 +31,7 @@ Supuesto: la métrica original, `synthetic_monitoring_visible_stores`, cuenta ti
 | --- | --- | --- |
 | Tool calling | RAG con embeddings | Las preguntas piden cálculos, no buscar textos parecidos. |
 | Incidente = más de 30 % bajo la mediana del mismo minuto en otros días, durante 5 min o más, desde las 09:00 | Un umbral fijo de tiendas | El total cambia mucho según la hora. Antes de las 09:00 los valores son bajos y darían falsas alarmas. |
+| Sensibilidad ajustable en el dashboard: 20, 25 o 30 % (16, 9 y 2 incidentes). El chat usa siempre 30 % | Un solo umbral | Más sensible detecta más caídas, pero también más falsas alarmas. |
 | Mediana para la hora pico | Promedio | Un solo incidente hunde el promedio de su hora: movía el pico de las 16:00 a las 17:00. |
 | Días incompletos al final, fuera del ranking | Ordenar todos los días juntos | Les faltan horas y su promedio no es comparable. Son el 8 y el 11 de febrero. |
 | Huecos = sin datos | Interpolar o rellenar con 0 | No medir no es lo mismo que tener 0 tiendas. |
