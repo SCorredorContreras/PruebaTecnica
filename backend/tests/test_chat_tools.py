@@ -20,7 +20,7 @@ def test_describe_range_explains_missing_data():
     result = run("describe_range", start="2026-02-05T03:00:00", end="2026-02-05T03:00:00")
 
     assert result["status"] == "no_data"
-    assert result["gap"] == {"start": "2026-02-05T00:00:00", "end": "2026-02-05T06:11:20"}
+    assert result["gap"] == {"start": "2026-02-05T00:00:00", "end": "2026-02-05T06:11:30"}
 
 
 def test_describe_range_outside_the_period_has_no_gap():

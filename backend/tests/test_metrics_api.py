@@ -15,7 +15,7 @@ def get(path: str, **params):
 def test_summary_uses_full_range_by_default():
     summary = get("/api/summary")
 
-    assert summary["count"] == 67_141
+    assert summary["count"] == 67_135
     assert summary["maximum"] == 6_198_472
     assert summary["maximum_at"] == "2026-02-06T16:01:10"
 

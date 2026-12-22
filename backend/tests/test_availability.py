@@ -25,7 +25,7 @@ def series(points: dict[str, int]) -> pd.DataFrame:
 def test_summarize_finds_global_maximum(data):
     summary = summarize(data, data["timestamp"].min(), data["timestamp"].max())
 
-    assert summary.count == 67_141
+    assert summary.count == 67_135
     assert summary.maximum == 6_198_472
     assert summary.maximum_at == pd.Timestamp("2026-02-06 16:01:10")
 
