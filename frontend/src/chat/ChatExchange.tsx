@@ -1,5 +1,6 @@
+import { useEffect, useState } from "react";
 import type { ChatReply, TimeRange } from "../api/types";
-import { TEXTS } from "../constants";
+import { SLOW_REPLY_MS, TEXTS } from "../constants";
 import { findChartRange } from "../lib/chartRange";
 import { keepPercentTogether } from "../lib/format";
 import { SourceDetails } from "./SourceDetails";
@@ -19,10 +20,19 @@ function Answer({ reply, onShowInChart }: { reply: ChatReply; onShowInChart: Sho
   );
 }
 
+function Pending() {
+  const [slow, setSlow] = useState(false);
+  useEffect(() => {
+    const timer = setTimeout(() => setSlow(true), SLOW_REPLY_MS);
+    return () => clearTimeout(timer);
+  }, []);
+  return <p className="muted">{slow ? TEXTS.chatSlow : TEXTS.chatPending}</p>;
+}
+
 function Reply({ exchange, onRetry, onShowInChart }: Props) {
   switch (exchange.status) {
     case "pending":
-      return <p className="muted">Consultando datos…</p>;
+      return <Pending />;
     case "failed":
       return (
         <>

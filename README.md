@@ -90,6 +90,7 @@ uv run --directory backend python -m scripts.smoke_chat   # chat con el LLM real
 
 ## Uso de IA
 
+- **Análisis y revisión:** Claude se usó para entender el reto, revisar los datos, discutir decisiones y probar la app publicada.
 - **Desarrollo:** Claude Code escribió el código y los tests a partir de instrucciones por etapas: esqueleto, datos, API y chat, dashboard, y ajustes. Cada etapa fijaba por adelantado las cifras que debían salir y se cerraba con los tests en verde.
 - **En la aplicación:** Gemini responde el chat mediante tool calling. Si un modelo falla por tiempo de espera, límite de uso o error del servidor, se usa el siguiente.
 - **Control:** los tests comparan los resultados con cifras conocidas de los datos reales, y una prueba aparte hace 11 preguntas al LLM real, cuyas respuestas se revisan a mano.

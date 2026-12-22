@@ -8,6 +8,8 @@ export const COLORS = {
   axis: "var(--muted)",
 };
 
+export const SLOW_REPLY_MS = 6000;
+
 export const TEXTS = {
   title: "Disponibilidad de tiendas",
   actual: "Real",
@@ -17,6 +19,8 @@ export const TEXTS = {
   noMonitoring: "Sin monitoreo",
   allDays: "Todo",
   loading: "Cargando…",
+  chatPending: "Consultando datos…",
+  chatSlow: "Está tardando más de lo normal, sigo consultando…",
   retry: "Reintentar",
   showInChart: "Ver en la gráfica",
   worstDrop: "Peor caída",
