@@ -103,6 +103,8 @@ uv run --directory backend python -m scripts.smoke_chat   # chat con el LLM real
 - El 2 de febrero estuvo un 24 % bajo lo esperado desde las 09:00, pero ningún minuto cruzó el umbral del 30 % y no aparece como incidente.
 - La métrica es un total: no hay detalle por tienda o ciudad, ni causas.
 - Que la unidad sea "tiendas visibles" es un supuesto a partir del nombre de la métrica.
+- El chat tiene en su prompt un calendario fijo con el día de la semana de estos 11 días. Con otros datos hay que actualizarlo.
+- Hay dos formas de promediar: el resumen de un rango usa todas las mediciones; el ranking y la comparación de días usan la mediana de cada minuto. Difieren cerca de 0,1 % (hasta 0,23 % según el día), así que el mismo día puede mostrar dos promedios casi iguales.
 - El chat no tiene límite de uso: con la URL pública, cualquiera podría gastar la cuota del LLM.
 
 ### Siguientes pasos
