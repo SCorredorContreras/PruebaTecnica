@@ -2,6 +2,7 @@
 
 from dataclasses import dataclass
 from datetime import date
+from typing import Literal
 
 import pandas as pd
 
@@ -11,6 +12,11 @@ INCIDENT_MERGE_MINUTES = 5
 INCIDENT_DAY_START = "09:00"
 MAX_SAMPLE_INTERVAL = pd.Timedelta(seconds=10)
 ONE_MINUTE = pd.Timedelta(minutes=1)
+FINE_INTERVAL = "1min"
+COARSE_INTERVAL = "15min"
+FINE_INTERVAL_MAX_RANGE = pd.Timedelta(days=1)
+# Un día es incompleto si midió menos de esta parte de los minutos del día más medido.
+COMPLETE_DAY_MIN_SHARE = 0.97
 
 
 @dataclass(frozen=True)
@@ -38,12 +44,42 @@ class Incident:
     end: pd.Timestamp  # último minuto afectado, inclusive
     worst_at: pd.Timestamp
     worst_ratio: float
+    drop_pct: float  # caída frente a lo esperado en el peor minuto
+    duration_minutes: int
 
 
 @dataclass(frozen=True)
 class Gap:
     start: pd.Timestamp  # último dato antes del hueco
     end: pd.Timestamp  # primer dato después del hueco
+
+
+@dataclass(frozen=True)
+class Coverage:
+    first: pd.Timestamp
+    last: pd.Timestamp
+    gaps: list[Gap]
+
+
+@dataclass(frozen=True)
+class SeriesPoint:
+    timestamp: pd.Timestamp
+    value: float | None
+    expected: float | None
+
+
+@dataclass(frozen=True)
+class ExpectedComparison:
+    expected_mean: float | None = None
+    difference_pct: float | None = None
+
+
+@dataclass(frozen=True)
+class RankedPeriod:
+    period: str  # "2026-02-01" por día, "15:00" por hora
+    mean: float
+    measured_minutes: int
+    incomplete: bool | None = None  # solo aplica a días
 
 
 def summarize(data: pd.DataFrame, start: pd.Timestamp, end: pd.Timestamp) -> Summary:
@@ -78,14 +114,17 @@ def _expected_from(medians: pd.DataFrame, day: date) -> pd.Series:
     return medians.drop(columns=day, errors="ignore").median(axis="columns").dropna()
 
 
+def _difference_pct(value: float, reference: float) -> float | None:
+    return (value / reference - 1) * 100 if reference else None
+
+
 def compare_days(data: pd.DataFrame, day_a: date, day_b: date) -> DayComparison:
     """difference_pct es el cambio de day_b respecto a day_a."""
     common = _medians_by_minute(data).reindex(columns=[day_a, day_b]).dropna()
     if common.empty:
         return DayComparison(common_minutes=0)
     mean_a, mean_b = (float(mean) for mean in common.mean())
-    difference_pct = (mean_b / mean_a - 1) * 100 if mean_a else None
-    return DayComparison(len(common), mean_a, mean_b, difference_pct)
+    return DayComparison(len(common), mean_a, mean_b, _difference_pct(mean_b, mean_a))
 
 
 def expected_curve(data: pd.DataFrame, day: date) -> pd.Series:
@@ -116,7 +155,17 @@ def find_incidents(data: pd.DataFrame) -> list[Incident]:
         ratio.index = pd.to_datetime(f"{day} " + ratio.index)
         for start, end in _low_runs(ratio.index[ratio < INCIDENT_THRESHOLD]):
             affected = ratio.loc[start:end]
-            incidents.append(Incident(start, end, affected.idxmin(), float(affected.min())))
+            worst_ratio = float(affected.min())
+            incidents.append(
+                Incident(
+                    start=start,
+                    end=end,
+                    worst_at=affected.idxmin(),
+                    worst_ratio=worst_ratio,
+                    drop_pct=(1 - worst_ratio) * 100,
+                    duration_minutes=int((end - start) / ONE_MINUTE) + 1,
+                )
+            )
     return incidents
 
 
@@ -124,3 +173,66 @@ def find_gaps(data: pd.DataFrame) -> list[Gap]:
     timestamps = data["timestamp"]
     after_gap = timestamps.diff() > MAX_SAMPLE_INTERVAL
     return [Gap(start, end) for start, end in zip(timestamps.shift()[after_gap], timestamps[after_gap])]
+
+
+def get_coverage(data: pd.DataFrame) -> Coverage:
+    return Coverage(data["timestamp"].min(), data["timestamp"].max(), find_gaps(data))
+
+
+def _minutes_with_expected(data: pd.DataFrame, start: pd.Timestamp, end: pd.Timestamp) -> pd.DataFrame:
+    """Columnas value y expected por minuto; NaN sin datos. Se recorta al periodo con datos."""
+    first = max(start, data["timestamp"].min()).floor(FINE_INTERVAL)
+    last = min(end, data["timestamp"].max()).floor(FINE_INTERVAL)
+    minutes = pd.date_range(first, last, freq=FINE_INTERVAL)
+    medians = _medians_by_minute(data)
+    expected = pd.DataFrame({day: _expected_from(medians, day) for day in medians.columns})
+    keys = pd.MultiIndex.from_arrays([minutes.strftime("%H:%M"), minutes.date])
+    return pd.DataFrame(
+        {
+            "value": medians.stack().reindex(keys).to_numpy(),
+            "expected": expected.stack().reindex(keys).to_numpy(),
+        },
+        index=minutes,
+    )
+
+
+def build_series(data: pd.DataFrame, start: pd.Timestamp, end: pd.Timestamp) -> list[SeriesPoint]:
+    """Puntos cada minuto si el rango es de 1 día o menos; si es mayor, promedios cada 15 min."""
+    minutes = _minutes_with_expected(data, start, end)
+    if minutes.empty:
+        return []
+    interval = FINE_INTERVAL if end - start <= FINE_INTERVAL_MAX_RANGE else COARSE_INTERVAL
+    points = minutes.resample(interval).mean()
+    return [
+        SeriesPoint(row.Index, *(None if pd.isna(number) else float(number) for number in (row.value, row.expected)))
+        for row in points.itertuples()
+    ]
+
+
+def compare_to_expected(data: pd.DataFrame, start: pd.Timestamp, end: pd.Timestamp) -> ExpectedComparison:
+    """Compara lo medido con lo esperado, solo en los minutos que tienen ambos."""
+    minutes = _minutes_with_expected(data, start, end).dropna()
+    if minutes.empty:
+        return ExpectedComparison()
+    expected_mean = float(minutes["expected"].mean())
+    return ExpectedComparison(expected_mean, _difference_pct(float(minutes["value"].mean()), expected_mean))
+
+
+def rank_periods(data: pd.DataFrame, by: Literal["day", "hour"]) -> list[RankedPeriod]:
+    """Periodos de mayor a menor promedio."""
+    medians = _medians_by_minute(data).stack().dropna()
+    if by == "day":
+        labels = medians.index.get_level_values("day").astype(str)
+    else:
+        labels = medians.index.get_level_values("minute").str[:2] + ":00"
+    stats = medians.groupby(labels).agg(["mean", "size"]).sort_values("mean", ascending=False)
+    complete_minutes = stats["size"].max() * COMPLETE_DAY_MIN_SHARE
+    return [
+        RankedPeriod(
+            period=row.Index,
+            mean=float(row.mean),
+            measured_minutes=int(row.size),
+            incomplete=bool(row.size < complete_minutes) if by == "day" else None,
+        )
+        for row in stats.rename_axis("period").itertuples()
+    ]
