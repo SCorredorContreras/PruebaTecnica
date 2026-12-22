@@ -1,4 +1,6 @@
-"""Prueba el chat con el LLM real. Uso: uv run python -m scripts.smoke_chat"""
+"""Prueba el chat con el LLM real. Uso: uv run python -m scripts.smoke_chat ["pregunta" ...]
+
+Sin argumentos hace todas las preguntas."""
 
 import json
 import sys
@@ -15,6 +17,7 @@ QUESTIONS = [
     "¿Qué tienda falló más?",
     "Compara el 9 y el 10 de febrero",
     "¿A qué hora suele haber más tiendas visibles?",
+    "¿El 11 de febrero fue el peor día?",
     "¿Quién ganó el mundial?",
 ]
 
@@ -34,7 +37,7 @@ def main() -> None:
     sys.stdout.reconfigure(encoding="utf-8")
     load_availability()
     # En serie: en paralelo se agota el límite por minuto del proveedor.
-    for question in QUESTIONS:
+    for question in sys.argv[1:] or QUESTIONS:
         print(ask(question), end="\n\n", flush=True)
 
 

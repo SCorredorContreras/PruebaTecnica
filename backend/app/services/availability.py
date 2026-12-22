@@ -2,7 +2,6 @@
 
 from dataclasses import dataclass
 from datetime import date
-from typing import Literal
 
 import pandas as pd
 
@@ -75,11 +74,18 @@ class ExpectedComparison:
 
 
 @dataclass(frozen=True)
-class RankedPeriod:
-    period: str  # "2026-02-01" por día, "15:00" por hora
+class RankedDay:
+    period: str  # "2026-02-01"
     mean: float
     measured_minutes: int
-    incomplete: bool | None = None  # solo aplica a días
+    incomplete: bool
+
+
+@dataclass(frozen=True)
+class RankedHour:
+    period: str  # "15:00"
+    median: float
+    measured_minutes: int
 
 
 def summarize(data: pd.DataFrame, start: pd.Timestamp, end: pd.Timestamp) -> Summary:
@@ -218,21 +224,22 @@ def compare_to_expected(data: pd.DataFrame, start: pd.Timestamp, end: pd.Timesta
     return ExpectedComparison(expected_mean, _difference_pct(float(minutes["value"].mean()), expected_mean))
 
 
-def rank_periods(data: pd.DataFrame, by: Literal["day", "hour"]) -> list[RankedPeriod]:
-    """Periodos de mayor a menor promedio."""
-    medians = _medians_by_minute(data).stack().dropna()
-    if by == "day":
-        labels = medians.index.get_level_values("day").astype(str)
-    else:
-        labels = medians.index.get_level_values("minute").str[:2] + ":00"
-    stats = medians.groupby(labels).agg(["mean", "size"]).sort_values("mean", ascending=False)
-    complete_minutes = stats["size"].max() * COMPLETE_DAY_MIN_SHARE
+def rank_days(data: pd.DataFrame) -> list[RankedDay]:
+    """Días completos de mayor a menor promedio; los incompletos van al final porque no son comparables."""
+    medians = _medians_by_minute(data)
+    stats = pd.DataFrame({"mean": medians.mean(), "minutes": medians.count()})
+    stats["incomplete"] = stats["minutes"] < stats["minutes"].max() * COMPLETE_DAY_MIN_SHARE
+    stats = stats.sort_values(["incomplete", "mean"], ascending=[True, False])
     return [
-        RankedPeriod(
-            period=row.Index,
-            mean=float(row.mean),
-            measured_minutes=int(row.size),
-            incomplete=bool(row.size < complete_minutes) if by == "day" else None,
-        )
-        for row in stats.rename_axis("period").itertuples()
+        RankedDay(str(row.Index), float(row.mean), int(row.minutes), bool(row.incomplete))
+        for row in stats.itertuples()
     ]
+
+
+def rank_hours(data: pd.DataFrame) -> list[RankedHour]:
+    """Horas del día de mayor a menor mediana."""
+    medians = _medians_by_minute(data).stack().dropna()
+    hours = medians.index.get_level_values("minute").str[:2] + ":00"
+    # Mediana y no promedio: un solo incidente hunde el promedio de su hora y desplaza la hora pico.
+    stats = medians.groupby(hours).agg(["median", "size"]).sort_values("median", ascending=False)
+    return [RankedHour(hour, float(median), int(size)) for hour, median, size in stats.itertuples()]

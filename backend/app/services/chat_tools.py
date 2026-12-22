@@ -69,7 +69,8 @@ def _list_incidents(data: pd.DataFrame, _: NoArguments) -> dict[str, Any]:
 
 
 def _rank_periods(data: pd.DataFrame, arguments: RankPeriodsArguments) -> dict[str, Any]:
-    return {"status": "ok", "periods": availability.rank_periods(data, arguments.by)}
+    rank = availability.rank_days if arguments.by == "day" else availability.rank_hours
+    return {"status": "ok", "periods": rank(data)}
 
 
 def _get_coverage(data: pd.DataFrame, _: NoArguments) -> dict[str, Any]:
@@ -102,8 +103,9 @@ TOOLS = {
         _list_incidents,
     ),
     "rank_periods": Tool(
-        "Promedio por día o por hora del día, de mayor a menor, con los minutos medidos. "
-        "incomplete marca los días con medición parcial, cuyo promedio no es comparable.",
+        "Ordena de mayor a menor los días por promedio (mean) o las horas del día por mediana (median), con los "
+        "minutos medidos. Los días con incomplete = true van al final, fuera del orden: les faltan horas y no "
+        "son comparables.",
         RankPeriodsArguments,
         _rank_periods,
     ),

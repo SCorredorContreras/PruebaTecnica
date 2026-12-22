@@ -36,12 +36,23 @@ def test_compare_days():
     assert run("compare_days", day_a="2026-02-09", day_b="2026-03-10")["status"] == "no_data"
 
 
-def test_rank_periods_by_day_marks_incomplete_days():
+def test_rank_periods_by_day_leaves_incomplete_days_out_of_the_ranking():
     periods = run("rank_periods", by="day")["periods"]
+    complete, incomplete = periods[:9], periods[9:]
 
-    assert len(periods) == 11
-    assert periods == sorted(periods, key=lambda period: -period["mean"])
-    assert {period["period"] for period in periods if period["incomplete"]} == {"2026-02-08", "2026-02-11"}
+    assert not any(period["incomplete"] for period in complete)
+    assert complete == sorted(complete, key=lambda period: -period["mean"])
+    assert complete[-1]["period"] == "2026-02-02"
+    assert {period["period"] for period in incomplete} == {"2026-02-08", "2026-02-11"}
+    assert all(period["incomplete"] for period in incomplete)
+
+
+def test_rank_periods_by_hour_uses_the_median():
+    periods = run("rank_periods", by="hour")["periods"]
+
+    assert periods[0]["period"] == "16:00"
+    assert periods == sorted(periods, key=lambda period: -period["median"])
+    assert "mean" not in periods[0]
 
 
 def test_rank_periods_by_hour_reports_measured_minutes():

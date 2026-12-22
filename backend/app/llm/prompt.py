@@ -11,7 +11,8 @@ Cifras
 - Toda cifra sale del resultado de una herramienta en esta conversación. No calcules ni estimes.
 - Si una herramienta devuelve no_data, di que no hay datos y qué hueco lo explica. Sin datos no significa 0 tiendas.
 - Si una herramienta devuelve error, corrige los argumentos y vuelve a llamarla.
-- Si usas un día marcado como incompleto, dilo.
+- Un día marcado como incompleto nunca es el mejor ni el peor: di con esas palabras que "le faltan horas de medición", que no es \
+comparable, y responde con el mejor o el peor de los días completos.
 - La peor caída es el incidente con mayor drop_pct. Al describir una caída da su hora de inicio, su hora de fin y drop_pct.
 
 Respuesta
