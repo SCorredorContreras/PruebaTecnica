@@ -4,9 +4,10 @@ import type { Incident, TimeRange } from "../api/types";
 import { TEXTS } from "../constants";
 import type { ChartRange } from "../hooks/useChartRange";
 import { type RequestState, useRequest } from "../hooks/useRequest";
-import { dayRange, findRangeError, overlaps, toInputValue } from "../lib/dates";
+import { findRangeError, listDays, overlaps, toInputValue } from "../lib/dates";
 import { AvailabilityChart } from "./AvailabilityChart";
 import { ChartLegend } from "./ChartLegend";
+import { DayButtons } from "./DayButtons";
 import { Header } from "./Header";
 import { IncidentTable } from "./IncidentTable";
 import { Indicators } from "./Indicators";
@@ -19,7 +20,7 @@ function filterIncidents(request: RequestState<Incident[]>, range: TimeRange | n
 }
 
 export function Dashboard({ chartRange }: { chartRange: ChartRange }) {
-  const { draft, range, chartRef, changeRange, showInChart } = chartRange;
+  const { draft, range, chartRef, changeRange, showDay } = chartRange;
 
   const coverage = useRequest(getCoverage);
   const allIncidents = useRequest(getIncidents);
@@ -42,9 +43,13 @@ export function Dashboard({ chartRange }: { chartRange: ChartRange }) {
         value={draft ?? limits}
         limits={limits}
         error={draft && findRangeError(draft)}
-        isFullRange={range === null}
         onChange={changeRange}
-        onReset={() => changeRange(null)}
+      />
+      <DayButtons
+        days={coverage.kind === "ok" ? listDays(coverage.data.first, coverage.data.last) : []}
+        range={range}
+        onShowAll={() => changeRange(null)}
+        onShowDay={showDay}
       />
       <Indicators summary={summary} incidents={incidents} isMonitored={isMonitored} />
       <section ref={chartRef} aria-labelledby="chart-title">
@@ -66,7 +71,7 @@ export function Dashboard({ chartRange }: { chartRange: ChartRange }) {
           <p className="muted">Haz clic en uno para ver su día en la gráfica.</p>
         </div>
         <RequestBlock request={incidents}>
-          {(data) => <IncidentTable incidents={data} isMonitored={isMonitored} onSelect={({ start }) => showInChart(dayRange(start))} />}
+          {(data) => <IncidentTable incidents={data} isMonitored={isMonitored} onSelect={({ start }) => showDay(start)} />}
         </RequestBlock>
       </section>
       <footer className="muted">{TEXTS.footnote}</footer>

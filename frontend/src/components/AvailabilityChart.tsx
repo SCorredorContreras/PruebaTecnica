@@ -3,6 +3,7 @@ import {
   ComposedChart,
   Line,
   ReferenceArea,
+  ReferenceLine,
   ResponsiveContainer,
   Tooltip,
   XAxis,
@@ -10,11 +11,13 @@ import {
 } from "recharts";
 import type { Incident, SeriesPoint } from "../api/types";
 import { COLORS, TEXTS } from "../constants";
-import { formatTick, timeTicks, toEpoch } from "../lib/dates";
+import { dayTicks, formatTime, fromEpoch, hourTicks, listMidnights, toEpoch } from "../lib/dates";
 import { formatMillions } from "../lib/format";
 import { ChartTooltip } from "./ChartTooltip";
+import { DayTick } from "./DayTick";
 
 const CHART_HEIGHT = 360;
+const X_AXIS_HEIGHT = 40; // caben etiquetas de dos líneas
 const Y_AXIS_WIDTH = 48;
 const INCIDENT_OPACITY = 0.16;
 const ONE_MINUTE = 60_000;
@@ -28,13 +31,17 @@ export function AvailabilityChart({ points, incidents }: Props) {
     return (
       <div className="notice chart-empty">
         <p>{TEXTS.noMonitoring} en este rango.</p>
-        <p className="muted">Elige otras fechas o vuelve a todo el rango.</p>
+        <p className="muted">Elige otras fechas o pulsa «{TEXTS.allDays}».</p>
       </div>
     );
   }
 
   const data = points.map((point) => ({ ...point, epoch: toEpoch(point.timestamp) }));
-  const ticks = timeTicks(data[0].epoch, data[data.length - 1].epoch);
+  const first = data[0].epoch;
+  const last = data[data.length - 1].epoch;
+  const midnights = listMidnights(first, last);
+  const hasManyDays = midnights.length > 0;
+  const ticks = hasManyDays ? dayTicks(first, last) : hourTicks(first, last);
 
   return (
     <ResponsiveContainer width="100%" height={CHART_HEIGHT}>
@@ -45,8 +52,10 @@ export function AvailabilityChart({ points, incidents }: Props) {
           type="number"
           domain={["dataMin", "dataMax"]}
           ticks={ticks}
-          tickFormatter={formatTick}
-          tick={AXIS_TEXT}
+          interval={hasManyDays ? 0 : "preserveEnd"}
+          height={X_AXIS_HEIGHT}
+          tickFormatter={(epoch: number) => formatTime(fromEpoch(epoch))}
+          tick={hasManyDays ? <DayTick dayCount={ticks.length} fill={COLORS.axis} /> : AXIS_TEXT}
           tickLine={false}
           axisLine={{ stroke: COLORS.grid }}
         />
@@ -57,6 +66,9 @@ export function AvailabilityChart({ points, incidents }: Props) {
           tickLine={false}
           axisLine={false}
         />
+        {midnights.map((midnight) => (
+          <ReferenceLine key={midnight} x={midnight} stroke={COLORS.grid} />
+        ))}
         {incidents.map((incident) => (
           <ReferenceArea
             key={incident.start}

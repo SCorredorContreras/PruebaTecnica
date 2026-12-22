@@ -13,6 +13,7 @@ export const TEXTS = {
   incident: "Incidente",
   noLine: "Sin línea = sin monitoreo",
   noMonitoring: "Sin monitoreo",
+  allDays: "Todo",
   loading: "Cargando…",
   retry: "Reintentar",
   showInChart: "Ver en la gráfica",

@@ -1,6 +1,6 @@
 import { useRef, useState } from "react";
 import type { TimeRange } from "../api/types";
-import { findRangeError } from "../lib/dates";
+import { dayRange, findRangeError } from "../lib/dates";
 
 /** Rango de los filtros, compartido por el dashboard y el chat. */
 export function useChartRange() {
@@ -19,7 +19,9 @@ export function useChartRange() {
     chartRef.current?.scrollIntoView({ block: "nearest" });
   }
 
-  return { draft, range, chartRef, changeRange, showInChart };
+  const showDay = (timestamp: string) => showInChart(dayRange(timestamp));
+
+  return { draft, range, chartRef, changeRange, showInChart, showDay };
 }
 
 export type ChartRange = ReturnType<typeof useChartRange>;
